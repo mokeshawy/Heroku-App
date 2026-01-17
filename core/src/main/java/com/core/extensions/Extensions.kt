@@ -7,8 +7,6 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.LoadState
-import androidx.paging.compose.LazyPagingItems
 import com.core.error.AppError
 import com.core.state.State
 import com.core.state.State.Error
@@ -23,23 +21,6 @@ fun Context.showToast(message: Int, duration: Int = Toast.LENGTH_SHORT) {
     Toast.makeText(this, message, duration).show()
 }
 
-
-fun <T : Any> LazyPagingItems<T>.loadToFirstItem(onError: () -> Unit, onLoading: () -> Unit) =
-    when (this.loadState.refresh) {
-        is LoadState.Error -> onError()
-
-        is LoadState.Loading -> onLoading()
-        is LoadState.NotLoading -> {}
-    }
-
-
-fun <T : Any> LazyPagingItems<T>.loadToMoreItem(onError: () -> Unit, onLoading: () -> Unit) =
-    when (this.loadState.append) {
-        is LoadState.Error -> onError()
-
-        is LoadState.Loading -> onLoading()
-        is LoadState.NotLoading -> {}
-    }
 
 
 fun Context.restartActivity(activity: Activity) {

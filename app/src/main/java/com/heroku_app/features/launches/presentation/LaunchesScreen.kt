@@ -1,14 +1,10 @@
 package com.heroku_app.features.launches.presentation
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -30,9 +26,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.core.extensions.loadToFirstItem
-import com.core.extensions.loadToMoreItem
 import com.core.ui_component.main_top_bar.MainTopBar
+import com.core.ui_component.paging_items_content.PagingItemsContent
 import com.core.ui_component.subcompose_async.SubcomposeAsyncImageComponent
 import com.core.ui_component.ui_extensions.noRippleClickable
 import com.heroku_app.R
@@ -85,50 +80,37 @@ fun LaunchesContent(
     onItemClicked: (LaunchUiModel) -> Unit,
     onFavoriteToggle: (LaunchUiModel) -> Unit
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        items(count = pagingData?.itemCount ?: 0) { index ->
-            val item = pagingData?.get(index) ?: return@items
 
-            val isFavorite = favorites.any { it.id == item.id }
+    PagingItemsContent(
+        pagingItems = pagingData ?: return,
+        item = { pagingItem ->
+
+            val isFavorite = favorites.any { it.id == pagingItem.id }
 
             LaunchItem(
-                launchImage = item.missionUiModel?.missionPatch,
-                rocketName = item.rocketUiModel?.name,
-                missionName = item.missionUiModel?.name,
+                launchImage = pagingItem.missionUiModel?.missionPatch,
+                rocketName = pagingItem.rocketUiModel?.name,
+                missionName = pagingItem.missionUiModel?.name,
                 isFavorite = isFavorite,
-                onItemClicked = { onItemClicked(item) },
-                onFavoriteChange = { onFavoriteToggle(item) }
+                onItemClicked = { onItemClicked(pagingItem) },
+                onFavoriteChange = { onFavoriteToggle(pagingItem) }
             )
-        }
-
-        pagingData?.loadToFirstItem(onError = {
-            item {
-                PagingErrorItem(
-                    errorMessage = R.string.failed_to_load_more_data,
-                    onRetry = onRetry
-                )
-            }
-        }, onLoading = {})
-
-        pagingData?.loadToMoreItem(
-            onError = {
-                item {
-                    PagingErrorItem(
-                        errorMessage = R.string.failed_to_load_more_data,
-                        onRetry = onRetry
-                    )
-                }
-            }, onLoading = {
-                item {
-                    BottomLoadingIndicator()
-                }
-            }
-        )
-    }
+        },
+        onFirstLoadError = {
+            PagingErrorItem(
+                errorMessage = R.string.failed_to_load_more_data,
+                onRetry = onRetry
+            )
+        },
+        onFirstLoadLoading = {},
+        onLoadMoreError = {
+            PagingErrorItem(
+                errorMessage = R.string.failed_to_load_more_data,
+                onRetry = onRetry
+            )
+        },
+        onLoadMoreLoading = { BottomLoadingIndicator() }
+    )
 }
 
 @Composable
@@ -205,5 +187,4 @@ fun FavoriteButton(
         )
     }
 }
-
 
